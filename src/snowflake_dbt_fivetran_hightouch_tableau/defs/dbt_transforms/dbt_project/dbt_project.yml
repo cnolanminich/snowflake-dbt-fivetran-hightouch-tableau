@@ -1,0 +1,25 @@
+name: compliance_analytics
+version: '1.0.0'
+
+profile: 'compliance_analytics'
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  compliance_analytics:
+    staging:
+      +materialized: view
+      +schema: staging
+      +tags: ["staging", "fivetran_source"]
+    marts:
+      +materialized: table
+      +schema: marts
+      +tags: ["marts", "analytics"]

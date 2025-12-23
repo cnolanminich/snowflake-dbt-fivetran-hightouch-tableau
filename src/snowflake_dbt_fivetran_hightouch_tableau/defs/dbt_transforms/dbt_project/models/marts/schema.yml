@@ -1,0 +1,50 @@
+version: 2
+
+models:
+  - name: compliance_dashboard
+    description: |
+      Compliance Dashboard mart model aggregating customer compliance status.
+      Powers Tableau dashboards for the compliance team's 15-minute refresh requirement.
+      Includes risk scores, SLA tracking, and event summaries.
+    meta:
+      dagster:
+        group: compliance_marts
+        owners: ["team:compliance", "team:data-engineering"]
+    columns:
+      - name: customer_id
+        description: "Unique customer identifier"
+        tests:
+          - unique
+          - not_null
+      - name: overall_risk_level
+        description: "Calculated risk level (CRITICAL, HIGH, MEDIUM, LOW)"
+        tests:
+          - accepted_values:
+              values: ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW']
+      - name: review_sla_status
+        description: "SLA status for compliance reviews (OVERDUE, DUE_SOON, CURRENT)"
+        tests:
+          - accepted_values:
+              values: ['OVERDUE', 'DUE_SOON', 'CURRENT']
+
+  - name: hubspot_customer_sync
+    description: |
+      HubSpot Customer Sync mart model for reverse ETL via Hightouch.
+      Syncs compliance status, risk indicators, and business context to HubSpot
+      enabling sales and success teams to see compliance information.
+    meta:
+      dagster:
+        group: reverse_etl
+        owners: ["team:data-engineering", "team:sales-ops"]
+    columns:
+      - name: external_id
+        description: "Customer ID used as HubSpot external identifier"
+        tests:
+          - unique
+          - not_null
+      - name: hubspot_risk_score
+        description: "Numerical risk score for HubSpot (25-100)"
+      - name: compliance_overdue
+        description: "Flag indicating if compliance review is overdue"
+      - name: has_escalations
+        description: "Flag indicating if customer has escalated compliance events"

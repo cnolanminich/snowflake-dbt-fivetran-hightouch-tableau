@@ -1,0 +1,14 @@
+type: snowflake_dbt_fivetran_hightouch_tableau.defs.tableau_refresh.component.TableauRefreshComponent
+
+attributes:
+  demo_mode: true
+  # Dummy Tableau credentials - required for schema validation but ignored in demo mode
+  # In production, set demo_mode: false and provide real credentials via environment variables
+  server_url: "https://demo.tableau.com"
+  site_id: "demo_site"
+  token_name: "demo_token"
+  token_value: "demo_token_value"
+  workbook_ids:
+    - "wb_compliance_dashboard"
+    - "wb_exec_compliance"
+    - "wb_risk_analysis"

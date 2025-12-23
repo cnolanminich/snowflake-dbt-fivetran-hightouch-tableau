@@ -1,0 +1,51 @@
+# 15-minute full pipeline refresh for compliance team
+# Addresses the compliance team's requirement for near-real-time data visibility
+type: snowflake_dbt_fivetran_hightouch_tableau.components.scheduled_job_component.ScheduledJobComponent
+
+attributes:
+  job_name: "compliance_15min_refresh"
+  cron_schedule: "*/15 * * * *"
+  asset_selection: "*"
+  description: |
+    15-minute full pipeline refresh for compliance team.
+    Runs Fivetran sync -> dbt transforms -> Hightouch reverse ETL -> Tableau refresh.
+    Addresses the compliance team's requirement for near-real-time data visibility.
+---
+# Hourly dbt transformation job
+# Runs all dbt models to ensure data is transformed and ready for analytics
+type: snowflake_dbt_fivetran_hightouch_tableau.components.scheduled_job_component.ScheduledJobComponent
+
+attributes:
+  job_name: "hourly_dbt_transforms"
+  cron_schedule: "0 * * * *"
+  asset_selection: "kind:dbt"
+  description: |
+    Hourly dbt transformation job.
+    Runs all dbt models to ensure data is transformed and ready for analytics.
+    Includes staging models and mart models for compliance dashboard and HubSpot sync.
+---
+# Hourly reverse ETL job for Hightouch syncs to HubSpot
+# Runs 15 minutes past the hour to allow dbt transforms to complete first
+type: snowflake_dbt_fivetran_hightouch_tableau.components.scheduled_job_component.ScheduledJobComponent
+
+attributes:
+  job_name: "hourly_reverse_etl"
+  cron_schedule: "15 * * * *"
+  asset_selection: "group:reverse_etl"
+  description: |
+    Hourly reverse ETL job for Hightouch syncs to HubSpot.
+    Syncs customer compliance data and alerts to HubSpot for sales and success teams.
+    Runs 15 minutes past the hour to allow dbt transforms to complete first.
+---
+# Hourly Tableau dashboard refresh job
+# Runs 30 minutes past the hour to ensure dbt transforms are complete
+type: snowflake_dbt_fivetran_hightouch_tableau.components.scheduled_job_component.ScheduledJobComponent
+
+attributes:
+  job_name: "hourly_tableau_refresh"
+  cron_schedule: "30 * * * *"
+  asset_selection: "group:bi_dashboards"
+  description: |
+    Hourly Tableau dashboard refresh job.
+    Refreshes all Tableau extracts for compliance dashboards.
+    Runs 30 minutes past the hour to ensure dbt transforms are complete.

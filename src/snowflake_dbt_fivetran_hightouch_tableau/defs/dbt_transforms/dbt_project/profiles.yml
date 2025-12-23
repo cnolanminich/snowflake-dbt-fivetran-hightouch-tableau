@@ -1,0 +1,21 @@
+compliance_analytics:
+  target: dev
+  outputs:
+    # DuckDB for local development and demo mode
+    dev:
+      type: duckdb
+      path: ':memory:'
+      schema: main
+      threads: 4
+
+    # Snowflake for production
+    prod:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: "{{ env_var('SNOWFLAKE_ROLE', 'TRANSFORM') }}"
+      database: "{{ env_var('SNOWFLAKE_DATABASE', 'ANALYTICS') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE', 'TRANSFORM_WH') }}"
+      schema: analytics
+      threads: 8

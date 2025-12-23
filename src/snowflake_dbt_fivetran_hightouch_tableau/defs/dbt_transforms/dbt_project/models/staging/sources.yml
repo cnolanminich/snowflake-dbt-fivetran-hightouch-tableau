@@ -1,0 +1,70 @@
+version: 2
+
+sources:
+  - name: fivetran
+    description: "Raw CRM data synced from Fivetran to Snowflake"
+    database: raw
+    schema: fivetran
+    meta:
+      dagster:
+        group: fivetran_crm
+    tables:
+      - name: customers
+        description: "Customer master data including compliance status and tier information"
+        meta:
+          dagster:
+            asset_key: ["fivetran", "customers"]
+        columns:
+          - name: customer_id
+            description: "Unique customer identifier"
+            tests:
+              - unique
+              - not_null
+          - name: company_name
+            description: "Name of the customer company"
+          - name: customer_tier
+            description: "Customer tier (enterprise, mid-market, smb)"
+          - name: compliance_status
+            description: "Current compliance status (compliant, pending_review, action_required)"
+          - name: kyc_verified
+            description: "Whether KYC verification is complete"
+          - name: last_compliance_check
+            description: "Timestamp of last compliance check"
+
+      - name: orders
+        description: "Order transaction data with compliance review flags"
+        meta:
+          dagster:
+            asset_key: ["fivetran", "orders"]
+        columns:
+          - name: order_id
+            description: "Unique order identifier"
+            tests:
+              - unique
+              - not_null
+          - name: customer_id
+            description: "Foreign key to customers table"
+          - name: order_amount
+            description: "Order value in base currency"
+          - name: requires_compliance_review
+            description: "Flag indicating if order requires compliance review"
+
+      - name: compliance_events
+        description: "Compliance audit trail including KYC, AML, and screening events"
+        meta:
+          dagster:
+            asset_key: ["fivetran", "compliance_events"]
+        columns:
+          - name: event_id
+            description: "Unique event identifier"
+            tests:
+              - unique
+              - not_null
+          - name: customer_id
+            description: "Foreign key to customers table"
+          - name: event_type
+            description: "Type of compliance event (kyc_check, aml_review, sanctions_screening, periodic_review)"
+          - name: event_status
+            description: "Event outcome (passed, failed, pending, escalated)"
+          - name: risk_score
+            description: "Calculated risk score for the event"
